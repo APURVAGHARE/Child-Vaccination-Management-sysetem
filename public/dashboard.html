@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - VacciTrack</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .child-avatar-small {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary);
+        }
+        .child-placeholder-small {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        .activity-timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        .activity-item {
+            position: relative;
+            padding-bottom: 20px;
+            border-left: 2px solid var(--border);
+            padding-left: 20px;
+            margin-left: 10px;
+        }
+        .activity-item:last-child {
+            border-left: none;
+        }
+        .activity-dot {
+            position: absolute;
+            left: -31px;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: var(--radius-xl);
+            padding: 30px;
+            color: white;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+        .welcome-banner::after {
+            content: '💉';
+            position: absolute;
+            right: 20px;
+            bottom: 20px;
+            font-size: 80px;
+            opacity: 0.1;
+        }
+        .reminder-card {
+            background: var(--warning-light);
+            border-left: 4px solid var(--warning);
+        }
+        .urgent-card {
+            background: var(--danger-light);
+            border-left: 4px solid var(--danger);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo-icon"><i class="fas fa-syringe"></i></div><div class="sidebar-logo-text">VacciTrack</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item active"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                <a href="add-child.html" class="nav-item"><i class="fas fa-plus-circle"></i><span>Add Child</span></a>
+                <a href="my-children.html" class="nav-item"><i class="fas fa-users"></i><span>My Children</span></a>
+                <a href="schedule.html" class="nav-item"><i class="fas fa-calendar-alt"></i><span>Vaccination Schedule</span></a>
+                <a href="my-vaccines.html" class="nav-item"><i class="fas fa-syringe"></i><span>My Vaccines</span></a>
+                <a href="clinics.html" class="nav-item"><i class="fas fa-hospital"></i><span>Nearby Clinics</span></a>
+                <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+                <div class="nav-divider"></div>
+                <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+                <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+                <div class="nav-divider"></div>
+                <a href="faq.html" class="nav-item"><i class="fas fa-question-circle"></i><span>FAQ</span></a>
+                <a href="help.html" class="nav-item"><i class="fas fa-life-ring"></i><span>Help Center</span></a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <nav class="top-navbar">
+                <div class="navbar-left"><h1>Dashboard</h1></div>
+                <div class="navbar-right">
+                    <div class="notification-icon" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notificationBadge">0</span>
+                    </div>
+                    <div class="user-dropdown">
+                        <div class="user-profile" onclick="toggleUserDropdown()">
+                            <div class="user-avatar" id="userAvatar">U</div>
+                            <span class="user-name" id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="dashboard.html" class="dropdown-item"><i class="fas fa-chart-line"></i> Dashboard</a>
+                            <a href="settings.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" onclick="logout()" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="notification-panel" id="notificationPanel">
+                <div class="notification-header">
+                    <h3>Notifications</h3>
+                    <button onclick="markAllRead()" class="btn-outline" style="padding: 4px 12px; font-size: 12px;">Mark all read</button>
+                </div>
+                <div id="notificationList"></div>
+            </div>
+
+            <div class="page-container">
+                <!-- Welcome Banner -->
+                <div class="welcome-banner">
+                    <h1 style="font-size: 28px; margin-bottom: 8px;">Welcome, <span id="welcomeName"></span>! 👋</h1>
+                    <p>Keep your children healthy with timely vaccinations. You're protecting <span id="childCount">0</span> child(ren).</p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-child"></i></div>
+                        <div class="stat-info">
+                            <h3>Total Children</h3>
+                            <div class="stat-number" id="totalChildren">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-calendar-check"></i></div>
+                        <div class="stat-info">
+                            <h3>Upcoming Vaccines</h3>
+                            <div class="stat-number" id="upcomingCount">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                        <div class="stat-info">
+                            <h3>Completed Vaccines</h3>
+                            <div class="stat-number" id="completedCount">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                        <div class="stat-info">
+                            <h3>Overall Progress</h3>
+                            <div class="stat-number" id="progressPercent">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2 class="section-title">Quick Actions</h2>
+                    </div>
+                    <div class="quick-actions">
+                        <a href="add-child.html" class="action-btn"><i class="fas fa-plus-circle"></i><span>Add Child</span></a>
+                        <a href="schedule.html" class="action-btn"><i class="fas fa-calendar-alt"></i><span>View Schedule</span></a>
+                        <a href="clinics.html" class="action-btn"><i class="fas fa-map-marker-alt"></i><span>Find Clinics</span></a>
+                        <a href="reports.html" class="action-btn"><i class="fas fa-file-pdf"></i><span>View Report</span></a>
+                    </div>
+                </div>
+
+                <!-- Upcoming Vaccinations -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2 class="section-title">📅 Next Vaccinations</h2>
+                        <a href="my-vaccines.html" style="color: var(--primary);">View All →</a>
+                    </div>
+                    <div id="upcomingVaccinesList"></div>
+                </div>
+
+                <!-- My Children -->
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2 class="section-title">👶 My Children</h2>
+                        <a href="my-children.html" style="color: var(--primary);">View All →</a>
+                    </div>
+                    <div id="childrenPreview"></div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="section-card">
+                    <h2 class="section-title">🕐 Recent Activity</h2>
+                    <div class="activity-timeline" id="recentActivity"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Chatbot -->
+    <button class="chatbot-btn" onclick="toggleChatbot()">
+        <i class="fas fa-comment-medical"></i>
+    </button>
+
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <div>
+                <i class="fas fa-robot"></i> VacciBot
+                <span style="font-size: 11px; margin-left: 8px;" id="chatMode">📚 Local</span>
+            </div>
+            <div>
+                <button class="chatbot-close" onclick="clearChatHistory()" title="Clear history">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+                <button class="chatbot-close" onclick="downloadChatTXT()" title="Download chat">
+                    <i class="fas fa-download"></i>
+                </button>
+                <button class="chatbot-close" onclick="toggleChatbot()">×</button>
+            </div>
+        </div>
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-bubble">
+                    👋 <strong>Hello! I'm VacciBot</strong><br><br>
+                    I'm your child vaccination assistant. I can help you with:<br><br>
+                    • 💉 <strong>Vaccine information</strong> - BCG, MMR, DPT, HPV, and more<br>
+                    • 📅 <strong>Vaccination schedules</strong> - Complete 0-18 years schedule<br>
+                    • 🌡️ <strong>Side effects</strong> - What to expect and when to worry<br>
+                    • ⏰ <strong>Missed vaccines</strong> - Catch-up advice<br>
+                    • ✅ <strong>Vaccine safety</strong> - Importance and myths<br><br>
+                    <strong>Ask me anything about childhood vaccinations!</strong>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <button class="chatbot-send" onclick="startVoiceInput()" style="background: var(--accent);" title="Voice input">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <input type="text" class="chatbot-input" id="chatInput" placeholder="Type your question..." onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="chatbot-send" onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        let currentUser = JSON.parse(localStorage.getItem('user') || '{}');
+
+        document.getElementById('userName').innerText = currentUser.full_name || 'User';
+        document.getElementById('welcomeName').innerText = (currentUser.full_name || 'User').split(' ')[0];
+        document.getElementById('userAvatar').innerText = (currentUser.full_name || 'U').charAt(0);
+
+        // Voice Recognition
+        let recognition = null;
+        let isListening = false;
+        
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.webkitSpeechRecognition || window.SpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            recognition.lang = 'en-US';
+            
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('chatInput').value = transcript;
+                sendMessage();
+                isListening = false;
+                const voiceBtn = document.querySelector('.chatbot-send .fa-microphone')?.parentElement;
+                if (voiceBtn) voiceBtn.style.background = 'var(--accent)';
+            };
+            
+            recognition.onerror = function() {
+                isListening = false;
+                const voiceBtn = document.querySelector('.chatbot-send .fa-microphone')?.parentElement;
+                if (voiceBtn) voiceBtn.style.background = 'var(--accent)';
+                showNotification('Voice recognition failed. Please type.', 'error');
+            };
+            
+            recognition.onend = function() {
+                isListening = false;
+                const voiceBtn = document.querySelector('.chatbot-send .fa-microphone')?.parentElement;
+                if (voiceBtn) voiceBtn.style.background = 'var(--accent)';
+            };
+        }
+        
+        function startVoiceInput() {
+            if (!recognition) {
+                showNotification('Voice recognition not supported', 'error');
+                return;
+            }
+            if (isListening) {
+                recognition.stop();
+                return;
+            }
+            isListening = true;
+            const voiceBtn = document.querySelector('.chatbot-send .fa-microphone')?.parentElement;
+            if (voiceBtn) voiceBtn.style.background = 'var(--danger)';
+            recognition.start();
+        }
+
+        function showTypingIndicator() {
+            const messagesDiv = document.getElementById('chatMessages');
+            const id = 'typing-' + Date.now();
+            messagesDiv.innerHTML += `<div class="message bot" id="${id}"><div class="message-bubble"><i class="fas fa-spinner fa-spin"></i> VacciBot is thinking...</div></div>`;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            return id;
+        }
+        
+        function removeTypingIndicator(id) {
+            const element = document.getElementById(id);
+            if (element) element.remove();
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        
+        function formatMessageText(text) {
+            if (!text) return '';
+            let formatted = text.replace(/\n/g, '<br>');
+            formatted = formatted.replace(/•/g, '• ');
+            formatted = formatted.replace(/- /g, '• ');
+            formatted = formatted.replace(/(\d+)\./g, '<strong>$1.</strong>');
+            return formatted;
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const messagesDiv = document.getElementById('chatMessages');
+            messagesDiv.innerHTML += `<div class="message user"><div class="message-bubble">${escapeHtml(message)}</div></div>`;
+            input.value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            const typingId = showTypingIndicator();
+            
+            try {
+                const res = await fetch(`${API_URL}/chatbot/message`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ message })
+                });
+                const data = await res.json();
+                
+                removeTypingIndicator(typingId);
+                messagesDiv.innerHTML += `<div class="message bot"><div class="message-bubble">${formatMessageText(escapeHtml(data.reply))}</div></div>`;
+                
+                if (data.mode) {
+                    const modeText = data.mode === 'groq' ? '🤖 AI' : (data.mode === 'local' ? '📚 Local' : '⚠️ Fallback');
+                    document.getElementById('chatMode').innerHTML = modeText;
+                }
+            } catch (err) {
+                removeTypingIndicator(typingId);
+                messagesDiv.innerHTML += `<div class="message bot"><div class="message-bubble">Sorry, I'm having trouble connecting. Please try again.</div></div>`;
+            }
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        async function clearChatHistory() {
+            if (!confirm('Clear conversation history?')) return;
+            try {
+                await fetch(`${API_URL}/chatbot/message`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ message: '', clearHistory: true })
+                });
+                document.getElementById('chatMessages').innerHTML = `<div class="message bot"><div class="message-bubble">✨ Conversation cleared! How can I help you today?</div></div>`;
+                showNotification('Chat history cleared!', 'success');
+            } catch (err) {
+                showNotification('Failed to clear history', 'error');
+            }
+        }
+        
+        async function downloadChatTXT() {
+            try {
+                showNotification('Exporting chat history...', 'info');
+                const res = await fetch(`${API_URL}/chatbot/download/txt`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (!res.ok) throw new Error('Download failed');
+                const blob = await res.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `vaccibot_chat_${Date.now()}.txt`;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => { document.body.removeChild(a); window.URL.revokeObjectURL(url); }, 100);
+                showNotification('Chat exported successfully!', 'success');
+            } catch (err) {
+                showNotification('Failed to export chat', 'error');
+            }
+        }
+
+        // Dashboard Functions
+        async function loadDashboard() {
+            try {
+                const res = await fetch(`${API_URL}/dashboard/summary`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                document.getElementById('totalChildren').innerText = data.childrenCount || 0;
+                document.getElementById('upcomingCount').innerText = data.upcomingCount || 0;
+                document.getElementById('completedCount').innerText = data.completedCount || 0;
+                document.getElementById('childCount').innerText = data.childrenCount || 0;
+                
+                const total = (data.completedCount || 0) + (data.upcomingCount || 0);
+                const percent = total > 0 ? Math.round((data.completedCount || 0) / total * 100) : 0;
+                document.getElementById('progressPercent').innerText = percent + '%';
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadChildrenPreview() {
+            try {
+                const res = await fetch(`${API_URL}/children`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const children = await res.json();
+                const container = document.getElementById('childrenPreview');
+                if (!children.length) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 20px;">No children added yet. Click "Add Child" to get started!</p>';
+                    return;
+                }
+                container.innerHTML = '<div style="display: flex; flex-direction: column; gap: 16px;">' + children.slice(0, 3).map(child => `
+                    <div style="display: flex; align-items: center; gap: 16px; padding: 12px; background: var(--bg-soft); border-radius: var(--radius-md);">
+                        ${child.photo_url ? 
+                            `<img src="${child.photo_url}" class="child-avatar-small" style="width:50px;height:50px;border-radius:50%;object-fit:cover;">` : 
+                            `<div class="child-placeholder-small"><i class="fas fa-child"></i></div>`
+                        }
+                        <div style="flex:1;">
+                            <strong>${escapeHtml(child.full_name)}</strong>
+                            <small style="display: block; color: var(--text-muted);">DOB: ${new Date(child.date_of_birth).toLocaleDateString()}</small>
+                        </div>
+                        <div style="width: 150px;">
+                            <div class="progress-bar"><div class="progress-fill" style="width: ${child.completed_vaccines && child.total_vaccines ? Math.round(child.completed_vaccines/child.total_vaccines*100) : 0}%"></div></div>
+                            <small>${child.completed_vaccines || 0}/${child.total_vaccines || 0} vaccines</small>
+                        </div>
+                    </div>
+                `).join('') + '</div>';
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadUpcomingVaccines() {
+            try {
+                const res = await fetch(`${API_URL}/children`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const children = await res.json();
+                let allUpcoming = [];
+                for (const child of children) {
+                    const childRes = await fetch(`${API_URL}/children/${child.id}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    const data = await childRes.json();
+                    const upcoming = data.upcomingVaccines || [];
+                    upcoming.forEach(v => {
+                        allUpcoming.push({
+                            child_id: child.id,
+                            child_name: child.full_name,
+                            child_photo: child.photo_url,
+                            vaccine_name: v.vaccine_name,
+                            scheduled_date: v.scheduled_date,
+                            days_left: Math.ceil((new Date(v.scheduled_date) - new Date()) / (1000 * 60 * 60 * 24))
+                        });
+                    });
+                }
+                allUpcoming.sort((a, b) => new Date(a.scheduled_date) - new Date(b.scheduled_date));
+                const container = document.getElementById('upcomingVaccinesList');
+                if (!allUpcoming.length) {
+                    container.innerHTML = '<p style="text-align: center; padding: 20px;">No upcoming vaccines 🎉</p>';
+                    return;
+                }
+                container.innerHTML = '<div style="display: flex; flex-direction: column; gap: 12px;">' + allUpcoming.slice(0, 5).map(v => {
+                    let bgClass = '';
+                    let urgencyText = '';
+                    if (v.days_left <= 3) {
+                        bgClass = 'urgent-card';
+                        urgencyText = '⚠️ URGENT';
+                    } else if (v.days_left <= 7) {
+                        bgClass = 'reminder-card';
+                        urgencyText = '🔔 SOON';
+                    }
+                    return `
+                        <div class="${bgClass}" style="display: flex; align-items: center; gap: 16px; padding: 12px; border-radius: var(--radius-md); background: var(--bg-white); border: 1px solid var(--border);">
+                            ${v.child_photo ? 
+                                `<img src="${v.child_photo}" style="width:45px;height:45px;border-radius:50%;object-fit:cover;">` : 
+                                `<div style="width:45px;height:45px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center;"><i class="fas fa-child"></i></div>`
+                            }
+                            <div style="flex:1;">
+                                <strong>${escapeHtml(v.child_name)}</strong><br>
+                                <small>${escapeHtml(v.vaccine_name)}</small>
+                            </div>
+                            <div style="text-align: right;">
+                                <div style="font-weight: bold;">${new Date(v.scheduled_date).toLocaleDateString()}</div>
+                                <small style="color: ${v.days_left <= 3 ? 'var(--danger)' : 'var(--warning)'}">${v.days_left} days left ${urgencyText}</small>
+                            </div>
+                        </div>
+                    `;
+                }).join('') + '</div>';
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadNotifications() {
+            try {
+                const res = await fetch(`${API_URL}/reminders/notifications`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const notifications = await res.json();
+                const unreadCount = notifications.filter(n => !n.is_read).length;
+                document.getElementById('notificationBadge').innerText = unreadCount;
+                const container = document.getElementById('notificationList');
+                if (!notifications.length) {
+                    container.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);">No notifications</div>';
+                    return;
+                }
+                container.innerHTML = notifications.map(n => `
+                    <div class="notification-item ${!n.is_read ? 'unread' : ''}" onclick="markRead('${n.id}')">
+                        <div class="notification-icon-bell"><i class="fas fa-bell"></i></div>
+                        <div><strong>${escapeHtml(n.title)}</strong><br/><small>${escapeHtml(n.message)}</small><br/><small style="color: var(--text-muted);">${new Date(n.created_at).toLocaleString()}</small></div>
+                    </div>
+                `).join('');
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadRecentActivity() {
+            try {
+                const res = await fetch(`${API_URL}/children`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const children = await res.json();
+                const container = document.getElementById('recentActivity');
+                if (!children.length) {
+                    container.innerHTML = '<div class="activity-item"><div class="activity-dot"></div><div>No activity yet. Start by adding your first child!</div></div>';
+                    return;
+                }
+                let activities = [];
+                for (const child of children) {
+                    activities.push({
+                        type: 'child_added',
+                        child_name: child.full_name,
+                        date: child.created_at,
+                        icon: 'fa-child',
+                        color: 'var(--primary)',
+                        message: `Added ${child.full_name} to your family`
+                    });
+                }
+                activities.sort((a, b) => new Date(b.date) - new Date(a.date));
+                container.innerHTML = activities.slice(0, 5).map(act => `
+                    <div class="activity-item">
+                        <div class="activity-dot"></div>
+                        <div><i class="fas ${act.icon}" style="color: ${act.color}; margin-right: 8px;"></i> ${act.message}</div>
+                        <small style="color: var(--text-muted);">${new Date(act.date).toLocaleDateString()}</small>
+                    </div>
+                `).join('');
+            } catch (err) { console.error(err); }
+        }
+
+        function toggleNotifications() { document.getElementById('notificationPanel').classList.toggle('open'); }
+        function toggleUserDropdown() { document.getElementById('userDropdown').classList.toggle('show'); }
+        function toggleChatbot() { document.getElementById('chatbotWindow').classList.toggle('open'); }
+
+        async function markRead(id) {
+            try {
+                await fetch(`${API_URL}/reminders/notifications/${id}/read`, { method: 'PUT', headers: { 'Authorization': `Bearer ${token}` } });
+                loadNotifications();
+            } catch (err) { console.error(err); }
+        }
+
+        async function markAllRead() {
+            try {
+                await fetch(`${API_URL}/reminders/notifications/read-all`, { method: 'PUT', headers: { 'Authorization': `Bearer ${token}` } });
+                loadNotifications();
+            } catch (err) { console.error(err); }
+        }
+
+        function logout() { localStorage.clear(); sessionStorage.clear(); window.location.href = 'login.html'; }
+        
+        function showNotification(msg, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : (type === 'info' ? 'fa-info-circle' : 'fa-exclamation-circle');
+            toast.innerHTML = `<i class="fas ${icon}"></i><span>${msg}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.user-dropdown')) document.getElementById('userDropdown').classList.remove('show');
+            if (!event.target.closest('.notification-icon')) document.getElementById('notificationPanel').classList.remove('open');
+        });
+
+        loadDashboard();
+        loadChildrenPreview();
+        loadUpcomingVaccines();
+        loadNotifications();
+        loadRecentActivity();
+
+        setInterval(() => { loadDashboard(); loadNotifications(); }, 30000);
+    </script>
+</body>
+</html>

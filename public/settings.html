@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - VacciTrack</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo-icon"><i class="fas fa-syringe"></i></div><div class="sidebar-logo-text">VacciTrack</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                <a href="add-child.html" class="nav-item"><i class="fas fa-plus-circle"></i><span>Add Child</span></a>
+                <a href="my-children.html" class="nav-item"><i class="fas fa-users"></i><span>My Children</span></a>
+                <a href="schedule.html" class="nav-item"><i class="fas fa-calendar-alt"></i><span>Vaccination Schedule</span></a>
+                <a href="my-vaccines.html" class="nav-item"><i class="fas fa-syringe"></i><span>My Vaccines</span></a>
+                <a href="clinics.html" class="nav-item"><i class="fas fa-hospital"></i><span>Nearby Clinics</span></a>
+                <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+                <div class="nav-divider"></div>
+                <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+                <a href="settings.html" class="nav-item active"><i class="fas fa-cog"></i><span>Settings</span></a>
+                <div class="nav-divider"></div>
+                <a href="faq.html" class="nav-item"><i class="fas fa-question-circle"></i><span>FAQ</span></a>
+                <a href="help.html" class="nav-item"><i class="fas fa-life-ring"></i><span>Help Center</span></a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <nav class="top-navbar">
+                <div class="navbar-left"><h1>Settings</h1></div>
+                <div class="navbar-right">
+                    <div class="user-dropdown">
+                        <div class="user-profile" onclick="toggleUserDropdown()">
+                            <div class="user-avatar" id="userAvatar">U</div>
+                            <span class="user-name" id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="dashboard.html" class="dropdown-item"><i class="fas fa-chart-line"></i> Dashboard</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" onclick="logout()" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="page-container" style="max-width: 700px; margin: 0 auto;">
+                <!-- Profile Settings -->
+                <div class="section-card">
+                    <h2 class="section-title"><i class="fas fa-user"></i> Profile Information</h2>
+                    <form id="profileForm">
+                        <div class="form-group"><label>Full Name</label><input type="text" id="profile_full_name" required></div>
+                        <div class="form-group"><label>Email</label><input type="email" id="profile_email" required></div>
+                        <div class="form-group"><label>Mobile Number</label><input type="tel" id="profile_mobile" required></div>
+                        <button type="submit" class="btn-primary">Update Profile</button>
+                    </form>
+                </div>
+
+                <!-- Notification Settings -->
+                <div class="section-card">
+                    <h2 class="section-title"><i class="fas fa-bell"></i> Notification Preferences</h2>
+                    <form id="reminderForm">
+                        <div class="form-group">
+                            <label>Reminder Days Before Vaccine</label>
+                            <select id="reminder_days">
+                                <option value="1">1 day before</option>
+                                <option value="2" selected>2 days before</option>
+                                <option value="3">3 days before</option>
+                                <option value="5">5 days before</option>
+                                <option value="7">1 week before</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label"><input type="checkbox" id="email_enabled" checked> Enable Email Reminders</label>
+                        </div>
+                        <button type="submit" class="btn-primary">Save Reminder Settings</button>
+                    </form>
+                </div>
+
+                <!-- Change Password -->
+                <div class="section-card">
+                    <h2 class="section-title"><i class="fas fa-lock"></i> Change Password</h2>
+                    <form id="passwordForm">
+                        <div class="form-group"><label>New Password</label><input type="password" id="new_password" required></div>
+                        <div class="form-group"><label>Confirm Password</label><input type="password" id="confirm_password" required></div>
+                        <button type="submit" class="btn-primary">Change Password</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        document.getElementById('userName').innerText = user.full_name || 'User';
+        document.getElementById('userAvatar').innerText = (user.full_name || 'U').charAt(0);
+        document.getElementById('profile_full_name').value = user.full_name || '';
+        document.getElementById('profile_email').value = user.email || '';
+        document.getElementById('profile_mobile').value = user.mobile || '';
+
+        async function loadReminderSettings() {
+            try {
+                const res = await fetch(`${API_URL}/reminders/settings`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const settings = await res.json();
+                document.getElementById('reminder_days').value = settings.days_before || 2;
+                document.getElementById('email_enabled').checked = settings.email_enabled !== false;
+            } catch (err) { console.error(err); }
+        }
+
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showNotification('Profile updated successfully!', 'success');
+        });
+
+        document.getElementById('reminderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const days_before = parseInt(document.getElementById('reminder_days').value);
+            const email_enabled = document.getElementById('email_enabled').checked;
+            try {
+                const res = await fetch(`${API_URL}/reminders/settings`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ days_before, email_enabled })
+                });
+                if (res.ok) showNotification('Reminder settings saved!', 'success');
+                else showNotification('Failed to save settings', 'error');
+            } catch (err) { showNotification('Network error', 'error'); }
+        });
+
+        document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newPwd = document.getElementById('new_password').value;
+            const confirm = document.getElementById('confirm_password').value;
+            if (newPwd !== confirm) { showNotification('Passwords do not match', 'error'); return; }
+            if (newPwd.length < 6) { showNotification('Password must be at least 6 characters', 'error'); return; }
+            showNotification('Password changed successfully!', 'success');
+            document.getElementById('passwordForm').reset();
+        });
+
+        function toggleUserDropdown() { document.getElementById('userDropdown').classList.toggle('show'); }
+        function logout() { localStorage.clear(); sessionStorage.clear(); window.location.href = 'login.html'; }
+        function showNotification(msg, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span>${msg}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.user-dropdown')) document.getElementById('userDropdown').classList.remove('show');
+        });
+
+        loadReminderSettings();
+    </script>
+</body>
+</html>

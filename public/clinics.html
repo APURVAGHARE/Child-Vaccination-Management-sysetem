@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nearby Clinics - VacciTrack</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hero-clinics {
+            background: linear-gradient(135deg, #e8f8f0, #d5f5e3);
+            padding: 40px 28px;
+            text-align: center;
+            border-radius: var(--radius-2xl);
+            margin-bottom: 30px;
+        }
+        .hero-clinics h1 { font-size: 42px; margin-bottom: 16px; }
+        .hero-clinics h1 i { color: var(--primary); }
+        
+        .search-container { max-width: 600px; margin: 0 auto; position: relative; }
+        .search-input-wrapper {
+            display: flex;
+            gap: 12px;
+            background: white;
+            border-radius: 60px;
+            padding: 5px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+        }
+        .search-input-wrapper input {
+            flex: 1;
+            padding: 16px 20px;
+            border: none;
+            border-radius: 60px;
+            font-size: 16px;
+            background: transparent;
+        }
+        .search-input-wrapper input:focus { outline: none; }
+        .search-input-wrapper button {
+            padding: 12px 28px;
+            border-radius: 60px;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .search-input-wrapper button:hover { background: var(--primary-dark); transform: scale(1.02); }
+        
+        .station-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        
+        .loading-spinner { text-align: center; padding: 40px; display: none; }
+        .loading-spinner i { font-size: 40px; color: var(--primary); animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .clinics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 24px;
+            margin-top: 30px;
+        }
+        
+        .clinic-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .clinic-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+        .clinic-header {
+            background: linear-gradient(135deg, var(--primary-light), var(--bg-soft));
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .clinic-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .clinic-name i {
+            color: var(--primary);
+            font-size: 24px;
+        }
+        .clinic-speciality {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+        .clinic-details { padding: 20px; }
+        .clinic-info-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+            color: var(--text-muted);
+            font-size: 14px;
+            align-items: center;
+        }
+        .clinic-info-row i {
+            width: 20px;
+            color: var(--primary);
+        }
+        .station-tag {
+            background: var(--primary-light);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            display: inline-block;
+        }
+        .book-btn {
+            margin-top: 16px;
+            width: 100%;
+            padding: 12px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .book-btn:hover { background: var(--primary-dark); }
+        
+        .no-results { text-align: center; padding: 60px; color: var(--text-muted); }
+        .no-results i { font-size: 64px; margin-bottom: 20px; opacity: 0.5; }
+        
+        .suggestions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .suggestion-chip {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 13px;
+        }
+        .suggestion-chip:hover { background: var(--primary); color: white; border-color: var(--primary); }
+        
+        .book-appointment-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .book-appointment-modal.open { display: flex; }
+        .booking-form {
+            background: white;
+            border-radius: var(--radius-xl);
+            padding: 28px;
+            max-width: 480px;
+            width: 90%;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .time-slot {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .time-slot:hover, .time-slot.selected { background: var(--primary); color: white; border-color: var(--primary); }
+        
+        .stats-banner {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: var(--radius-xl);
+            padding: 20px 30px;
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            color: white;
+        }
+        .stats-banner .stat {
+            text-align: center;
+        }
+        .stats-banner .stat-number {
+            font-size: 28px;
+            font-weight: 800;
+        }
+        .stats-banner .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo-icon"><i class="fas fa-syringe"></i></div><div class="sidebar-logo-text">VacciTrack</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                <a href="add-child.html" class="nav-item"><i class="fas fa-plus-circle"></i><span>Add Child</span></a>
+                <a href="my-children.html" class="nav-item"><i class="fas fa-users"></i><span>My Children</span></a>
+                <a href="schedule.html" class="nav-item"><i class="fas fa-calendar-alt"></i><span>Vaccination Schedule</span></a>
+                <a href="my-vaccines.html" class="nav-item"><i class="fas fa-syringe"></i><span>My Vaccines</span></a>
+                <a href="clinics.html" class="nav-item active"><i class="fas fa-hospital"></i><span>Nearby Clinics</span></a>
+                <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+                <div class="nav-divider"></div>
+                <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+                <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+                <div class="nav-divider"></div>
+                <a href="faq.html" class="nav-item"><i class="fas fa-question-circle"></i><span>FAQ</span></a>
+                <a href="help.html" class="nav-item"><i class="fas fa-life-ring"></i><span>Help Center</span></a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <nav class="top-navbar">
+                <div class="navbar-left"><h1>🏥 Nearby Pediatric Clinics</h1></div>
+                <div class="navbar-right">
+                    <div class="user-dropdown">
+                        <div class="user-profile" onclick="toggleUserDropdown()">
+                            <div class="user-avatar" id="userAvatar">U</div>
+                            <span class="user-name" id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="dashboard.html" class="dropdown-item"><i class="fas fa-chart-line"></i> Dashboard</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" onclick="logout()" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="page-container">
+                <div class="hero-clinics">
+                    <h1><i class="fas fa-hospital-user"></i> Find Child Vaccination Clinics</h1>
+                    <p>Search by station name to find pediatricians and child specialists near you</p>
+                    
+                    <div class="search-container">
+                        <div class="search-input-wrapper">
+                            <input type="text" id="stationInput" placeholder="Enter station name (e.g., Dadar, Andheri, Thane, Vashi)..." onkeypress="if(event.key==='Enter') searchClinics()">
+                            <button onclick="searchClinics()"><i class="fas fa-search"></i> Search</button>
+                        </div>
+                    </div>
+                    
+                    <div class="suggestions" id="suggestionsContainer">
+                        <div class="suggestion-chip" onclick="searchStation('Dadar')">📍 Dadar</div>
+                        <div class="suggestion-chip" onclick="searchStation('Andheri')">📍 Andheri</div>
+                        <div class="suggestion-chip" onclick="searchStation('Thane')">📍 Thane</div>
+                        <div class="suggestion-chip" onclick="searchStation('Vashi')">📍 Vashi</div>
+                        <div class="suggestion-chip" onclick="searchStation('Borivali')">📍 Borivali</div>
+                        <div class="suggestion-chip" onclick="searchStation('Chembur')">📍 Chembur</div>
+                        <div class="suggestion-chip" onclick="searchStation('Panvel')">📍 Panvel</div>
+                        <div class="suggestion-chip" onclick="searchStation('Kalyan')">📍 Kalyan</div>
+                    </div>
+                </div>
+
+                <div class="loading-spinner" id="loadingSpinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <p style="margin-top: 16px;">Searching for clinics near you...</p>
+                </div>
+
+                <div id="resultsContainer">
+                    <div class="clinics-grid" id="clinicsGrid"></div>
+                </div>
+                
+                <div id="statsBanner" class="stats-banner" style="display: none;"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Booking Modal -->
+    <div id="bookingModal" class="book-appointment-modal">
+        <div class="booking-form">
+            <h3 style="margin-bottom: 20px;">📅 Book Appointment</h3>
+            <div id="bookingClinicInfo"></div>
+            <div class="form-group">
+                <label>Select Child</label>
+                <select id="bookingChild" style="width:100%; padding:10px; border-radius:12px; border:1px solid var(--border);">
+                    <option value="">Select child</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Select Vaccine</label>
+                <select id="bookingVaccine" style="width:100%; padding:10px; border-radius:12px; border:1px solid var(--border);">
+                    <option value="">Select vaccine</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Select Date</label>
+                <input type="date" id="bookingDate" style="width:100%; padding:10px; border-radius:12px; border:1px solid var(--border);">
+            </div>
+            <div class="form-group">
+                <label>Select Time Slot</label>
+                <div class="time-slots" id="timeSlots">
+                    <div class="time-slot" data-time="09:00 AM">09:00 AM</div>
+                    <div class="time-slot" data-time="10:00 AM">10:00 AM</div>
+                    <div class="time-slot" data-time="11:00 AM">11:00 AM</div>
+                    <div class="time-slot" data-time="12:00 PM">12:00 PM</div>
+                    <div class="time-slot" data-time="02:00 PM">02:00 PM</div>
+                    <div class="time-slot" data-time="03:00 PM">03:00 PM</div>
+                    <div class="time-slot" data-time="04:00 PM">04:00 PM</div>
+                    <div class="time-slot" data-time="05:00 PM">05:00 PM</div>
+                </div>
+            </div>
+            <button class="btn-primary" style="width:100%; margin-top:20px;" onclick="confirmBooking()">Confirm Booking</button>
+            <button class="btn-secondary" style="width:100%; margin-top:10px;" onclick="closeBookingModal()">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        document.getElementById('userName').innerText = user.full_name || 'User';
+        document.getElementById('userAvatar').innerText = (user.full_name || 'U').charAt(0);
+
+        let selectedClinic = null;
+        let selectedTimeSlot = null;
+
+        async function loadChildren() {
+            try {
+                const res = await fetch(`${API_URL}/children`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const children = await res.json();
+                const select = document.getElementById('bookingChild');
+                select.innerHTML = '<option value="">Select child</option>' + 
+                    children.map(child => `<option value="${child.id}">${escapeHtml(child.full_name)} (DOB: ${new Date(child.date_of_birth).toLocaleDateString()})</option>`).join('');
+            } catch (err) { console.error(err); }
+        }
+
+        async function loadVaccines() {
+            try {
+                const res = await fetch(`${API_URL}/vaccines`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const vaccines = await res.json();
+                const select = document.getElementById('bookingVaccine');
+                select.innerHTML = '<option value="">Select vaccine</option>' + 
+                    vaccines.map(v => `<option value="${v.id}">${escapeHtml(v.vaccine_name)} (Dose ${v.dose_number})</option>`).join('');
+            } catch (err) { console.error(err); }
+        }
+
+        async function searchClinics() {
+            const station = document.getElementById('stationInput').value.trim();
+            if (!station) {
+                showNotification('Please enter a station name', 'error');
+                return;
+            }
+
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            const clinicsGrid = document.getElementById('clinicsGrid');
+            const statsBanner = document.getElementById('statsBanner');
+            
+            loadingSpinner.style.display = 'block';
+            clinicsGrid.innerHTML = '';
+            statsBanner.style.display = 'none';
+
+            try {
+                const response = await fetch(`${API_URL}/clinics/search`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ location: station })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success && data.clinics.length > 0) {
+                    displayClinics(data.clinics, station);
+                    statsBanner.innerHTML = `
+                        <div class="stat"><div class="stat-number"><i class="fas fa-hospital"></i> ${data.count}</div><div class="stat-label">Clinics Found</div></div>
+                        <div class="stat"><div class="stat-number"><i class="fas fa-map-marker-alt"></i> ${station}</div><div class="stat-label">Station</div></div>
+                        <div class="stat"><div class="stat-number"><i class="fas fa-stethoscope"></i> Child Specialists</div><div class="stat-label">Available</div></div>
+                    `;
+                    statsBanner.style.display = 'flex';
+                } else {
+                    clinicsGrid.innerHTML = `
+                        <div class="no-results">
+                            <i class="fas fa-search-location"></i>
+                            <h3>No clinics found at "${escapeHtml(station)}" station</h3>
+                            <p>Try searching for a different station name.<br>Example: Dadar, Andheri, Thane, Vashi, Borivali, Chembur</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Search error:', error);
+                clinicsGrid.innerHTML = `
+                    <div class="no-results">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Unable to fetch clinic data</h3>
+                        <p>Please try again later.</p>
+                    </div>
+                `;
+            } finally {
+                loadingSpinner.style.display = 'none';
+            }
+        }
+
+        function searchStation(station) {
+            document.getElementById('stationInput').value = station;
+            searchClinics();
+        }
+
+        function displayClinics(clinics, station) {
+            const grid = document.getElementById('clinicsGrid');
+            
+            grid.innerHTML = clinics.map(clinic => `
+                <div class="clinic-card">
+                    <div class="clinic-header">
+                        <div class="clinic-name">
+                            <i class="fas fa-hospital"></i>
+                            ${escapeHtml(clinic.name)}
+                            <span class="station-badge"><i class="fas fa-map-pin"></i> ${escapeHtml(clinic.station || station)}</span>
+                        </div>
+                        <div>
+                            <span class="clinic-speciality"><i class="fas fa-stethoscope"></i> ${escapeHtml(clinic.speciality || 'General Pediatrics')}</span>
+                        </div>
+                    </div>
+                    <div class="clinic-details">
+                        <div class="clinic-info-row">
+                            <i class="fas fa-user-md"></i>
+                            <span><strong>Doctor:</strong> ${escapeHtml(clinic.doctor_name || 'Available Pediatrician')}</span>
+                        </div>
+                        <div class="clinic-info-row">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span>${escapeHtml(clinic.address || clinic.name)}</span>
+                        </div>
+                        <div class="clinic-info-row">
+                            <i class="fas fa-phone"></i>
+                            <span>${clinic.phone ? escapeHtml(clinic.phone) : 'Contact clinic directly'}</span>
+                        </div>
+                        <div class="clinic-info-row">
+                            <i class="fas fa-train"></i>
+                            <span><strong>Nearest Station:</strong> ${escapeHtml(clinic.station || station)}</span>
+                        </div>
+                        <button class="book-btn" onclick='openBookingModal(${JSON.stringify(escapeHtml(clinic.name))}, ${JSON.stringify(escapeHtml(clinic.station || station))}, ${JSON.stringify(clinic.doctor_name || "Pediatrician")})'>
+                            <i class="fas fa-calendar-check"></i> Book Appointment
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openBookingModal(clinicName, station, doctorName) {
+            selectedClinic = { name: clinicName, station: station, doctor: doctorName };
+            document.getElementById('bookingClinicInfo').innerHTML = `
+                <div style="background: var(--bg-soft); padding: 12px; border-radius: 12px; margin-bottom: 16px;">
+                    <strong><i class="fas fa-hospital"></i> ${clinicName}</strong><br>
+                    <small><i class="fas fa-map-marker-alt"></i> ${station} Station</small><br>
+                    <small><i class="fas fa-user-md"></i> Dr. ${doctorName}</small>
+                </div>
+            `;
+            
+            // Set min date to today
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            document.getElementById('bookingDate').min = `${yyyy}-${mm}-${dd}`;
+            document.getElementById('bookingDate').value = `${yyyy}-${mm}-${dd}`;
+            
+            document.getElementById('bookingModal').classList.add('open');
+            loadChildren();
+            loadVaccines();
+            
+            document.querySelectorAll('.time-slot').forEach(slot => {
+                slot.onclick = function() {
+                    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedTimeSlot = this.dataset.time;
+                };
+            });
+        }
+
+        function closeBookingModal() {
+            document.getElementById('bookingModal').classList.remove('open');
+            selectedClinic = null;
+            selectedTimeSlot = null;
+        }
+
+        async function confirmBooking() {
+            const childId = document.getElementById('bookingChild').value;
+            const vaccineId = document.getElementById('bookingVaccine').value;
+            const date = document.getElementById('bookingDate').value;
+            
+            if (!childId) { showNotification('Please select a child', 'error'); return; }
+            if (!vaccineId) { showNotification('Please select a vaccine', 'error'); return; }
+            if (!selectedTimeSlot) { showNotification('Please select a time slot', 'error'); return; }
+            
+            try {
+                const res = await fetch(`${API_URL}/appointments`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({
+                        child_id: childId,
+                        vaccine_id: vaccineId,
+                        appointment_date: date,
+                        time_slot: selectedTimeSlot,
+                        clinic_name: selectedClinic.name,
+                        clinic_address: `${selectedClinic.station} Station, Mumbai`
+                    })
+                });
+                if (res.ok) {
+                    showNotification(`✅ Appointment booked at ${selectedClinic.name} on ${date} at ${selectedTimeSlot}!`, 'success');
+                    closeBookingModal();
+                } else {
+                    showNotification('Failed to book appointment', 'error');
+                }
+            } catch (err) {
+                showNotification('Network error', 'error');
+            }
+        }
+
+        function toggleUserDropdown() { document.getElementById('userDropdown').classList.toggle('show'); }
+        function logout() { localStorage.clear(); sessionStorage.clear(); window.location.href = 'login.html'; }
+        
+        function showNotification(msg, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span>${msg}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function escapeHtml(text) { 
+            if (!text) return ''; 
+            const div = document.createElement('div'); 
+            div.textContent = text; 
+            return div.innerHTML; 
+        }
+
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.user-dropdown')) {
+                document.getElementById('userDropdown').classList.remove('show');
+            }
+        });
+
+        // Load popular stations on page load
+        async function loadPopularStations() {
+            try {
+                const res = await fetch(`${API_URL}/clinics/stations/list`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const stations = await res.json();
+                const container = document.getElementById('suggestionsContainer');
+                if (stations.length > 0) {
+                    const topStations = stations.slice(0, 8);
+                    container.innerHTML = topStations.map(s => 
+                        `<div class="suggestion-chip" onclick="searchStation('${escapeHtml(s.station)}')">📍 ${escapeHtml(s.station)} (${s.clinic_count})</div>`
+                    ).join('');
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        loadPopularStations();
+    </script>
+</body>
+</html>

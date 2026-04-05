@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vaccination Schedule - VacciTrack</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--primary);
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 24px;
+            padding-left: 20px;
+        }
+        .timeline-dot {
+            position: absolute;
+            left: -24px;
+            top: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        .age-badge {
+            display: inline-block;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        .vaccine-list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .vaccine-list-item:last-child {
+            border-bottom: none;
+        }
+        .price-tag {
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .painful-price {
+            color: var(--danger);
+        }
+        .painless-price {
+            color: var(--success);
+        }
+        .search-box {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            font-size: 14px;
+        }
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        .age-filter {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .age-chip {
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        .age-chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .age-chip:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo-icon"><i class="fas fa-syringe"></i></div><div class="sidebar-logo-text">VacciTrack</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                <a href="add-child.html" class="nav-item"><i class="fas fa-plus-circle"></i><span>Add Child</span></a>
+                <a href="my-children.html" class="nav-item"><i class="fas fa-users"></i><span>My Children</span></a>
+                <a href="schedule.html" class="nav-item active"><i class="fas fa-calendar-alt"></i><span>Vaccination Schedule</span></a>
+                <a href="my-vaccines.html" class="nav-item"><i class="fas fa-syringe"></i><span>My Vaccines</span></a>
+                <a href="clinics.html" class="nav-item"><i class="fas fa-hospital"></i><span>Nearby Clinics</span></a>
+                <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+                <div class="nav-divider"></div>
+                <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+                <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+                <div class="nav-divider"></div>
+                <a href="faq.html" class="nav-item"><i class="fas fa-question-circle"></i><span>FAQ</span></a>
+                <a href="help.html" class="nav-item"><i class="fas fa-life-ring"></i><span>Help Center</span></a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <nav class="top-navbar">
+                <div class="navbar-left"><h1>Vaccination Schedule (0-18 Years)</h1></div>
+                <div class="navbar-right">
+                    <div class="user-dropdown">
+                        <div class="user-profile" onclick="toggleUserDropdown()">
+                            <div class="user-avatar" id="userAvatar">U</div>
+                            <span class="user-name" id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="dashboard.html" class="dropdown-item"><i class="fas fa-chart-line"></i> Dashboard</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" onclick="logout()" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="page-container">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2 class="section-title">📅 Complete Vaccination Timeline</h2>
+                    </div>
+                    
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search vaccine by name...">
+                    </div>
+                    
+                    <div class="age-filter" id="ageFilter">
+                        <div class="age-chip active" data-filter="all">All Ages</div>
+                        <div class="age-chip" data-filter="birth">Birth</div>
+                        <div class="age-chip" data-filter="6wk">6-14 Weeks</div>
+                        <div class="age-chip" data-filter="6mo">6-9 Months</div>
+                        <div class="age-chip" data-filter="1yr">1-2 Years</div>
+                        <div class="age-chip" data-filter="4yr">4-6 Years</div>
+                        <div class="age-chip" data-filter="9yr">9-18 Years</div>
+                    </div>
+                    
+                    <div class="timeline" id="timelineContainer"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Chatbot -->
+    <button class="chatbot-btn" onclick="toggleChatbot()">
+        <i class="fas fa-comment-medical"></i>
+    </button>
+
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <div><i class="fas fa-robot"></i> VacciBot <span style="font-size: 11px; margin-left: 8px;">📚 Local</span></div>
+            <div><button class="chatbot-close" onclick="toggleChatbot()">×</button></div>
+        </div>
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="message bot">
+                <div class="message-bubble">👋 Hello! Ask me about any vaccine, schedule, or side effects!</div>
+            </div>
+        </div>
+        <div class="chatbot-input-area">
+            <input type="text" class="chatbot-input" id="chatInput" placeholder="Type your question..." onkeypress="if(event.key==='Enter') sendChatMessage()">
+            <button class="chatbot-send" onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        document.getElementById('userName').innerText = user.full_name || 'User';
+        document.getElementById('userAvatar').innerText = (user.full_name || 'U').charAt(0);
+
+        let allVaccines = [];
+
+        async function loadVaccines() {
+            try {
+                const res = await fetch(`${API_URL}/vaccines`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                allVaccines = await res.json();
+                renderTimeline(allVaccines);
+            } catch (err) { console.error(err); }
+        }
+
+        function renderTimeline(vaccines) {
+            const ageGroups = {
+                'Birth': { minYears: 0, maxYears: 0, minMonths: 0, maxMonths: 0 },
+                '6 Weeks': { minYears: 0, maxYears: 0, minMonths: 1.5, maxMonths: 2 },
+                '10 Weeks': { minYears: 0, maxYears: 0, minMonths: 2.5, maxMonths: 3 },
+                '14 Weeks': { minYears: 0, maxYears: 0, minMonths: 3.5, maxMonths: 4 },
+                '6 Months': { minYears: 0, maxYears: 0, minMonths: 6, maxMonths: 7 },
+                '9 Months': { minYears: 0, maxYears: 0, minMonths: 9, maxMonths: 10 },
+                '12 Months (1 Year)': { minYears: 1, maxYears: 1, minMonths: 0, maxMonths: 1 },
+                '15 Months': { minYears: 1, maxYears: 1, minMonths: 3, maxMonths: 4 },
+                '18 Months': { minYears: 1, maxYears: 1, minMonths: 6, maxMonths: 7 },
+                '2-3 Years': { minYears: 2, maxYears: 3, minMonths: 0, maxMonths: 0 },
+                '4-6 Years': { minYears: 4, maxYears: 6, minMonths: 0, maxMonths: 0 },
+                '9-14 Years': { minYears: 9, maxYears: 14, minMonths: 0, maxMonths: 0 },
+                '16-18 Years': { minYears: 16, maxYears: 18, minMonths: 0, maxMonths: 0 }
+            };
+
+            const container = document.getElementById('timelineContainer');
+            container.innerHTML = '';
+
+            for (const [ageGroup, range] of Object.entries(ageGroups)) {
+                const vaccinesInGroup = vaccines.filter(v => {
+                    const years = v.recommended_age_years;
+                    const months = v.recommended_age_months;
+                    if (range.minYears === 0 && range.maxYears === 0) {
+                        return months >= range.minMonths && months <= range.maxMonths;
+                    }
+                    return years >= range.minYears && years <= range.maxYears;
+                });
+
+                if (vaccinesInGroup.length === 0) continue;
+
+                container.innerHTML += `
+                    <div class="timeline-item">
+                        <div class="timeline-dot"></div>
+                        <div class="age-badge">${ageGroup}</div>
+                        <div style="background: var(--bg-soft); border-radius: var(--radius-md); padding: 12px;">
+                            ${vaccinesInGroup.map(v => `
+                                <div class="vaccine-list-item">
+                                    <div>
+                                        <strong>${escapeHtml(v.vaccine_name)}</strong>
+                                        <small style="display: block; color: var(--text-muted);">Dose ${v.dose_number} | ${v.is_mandatory ? '✓ Mandatory' : 'Optional'}</small>
+                                    </div>
+                                    <div>
+                                        ${v.painful_price && v.painful_price !== '—' ? `<span class="price-tag painful-price">${v.painful_price}</span>` : ''}
+                                        ${v.painless_price && v.painless_price !== '—' ? `<span class="price-tag painless-price" style="margin-left: 8px;">${v.painless_price}</span>` : ''}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function filterByAge(filter) {
+            document.querySelectorAll('.age-chip').forEach(chip => chip.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (filter === 'all') {
+                renderTimeline(allVaccines);
+                return;
+            }
+            
+            const ageFilters = {
+                'birth': v => v.recommended_age_years === 0 && v.recommended_age_months === 0,
+                '6wk': v => v.recommended_age_years === 0 && v.recommended_age_months >= 1.5 && v.recommended_age_months <= 4,
+                '6mo': v => v.recommended_age_years === 0 && v.recommended_age_months >= 6 && v.recommended_age_months <= 10,
+                '1yr': v => v.recommended_age_years === 1,
+                '4yr': v => v.recommended_age_years >= 4 && v.recommended_age_years <= 6,
+                '9yr': v => v.recommended_age_years >= 9
+            };
+            
+            const filtered = allVaccines.filter(ageFilters[filter] || (() => true));
+            renderTimeline(filtered);
+        }
+
+        document.querySelectorAll('.age-chip').forEach(chip => {
+            chip.addEventListener('click', () => filterByAge(chip.dataset.filter));
+        });
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const search = e.target.value.toLowerCase();
+            const filtered = allVaccines.filter(v => v.vaccine_name.toLowerCase().includes(search));
+            renderTimeline(filtered);
+        });
+
+        // Chatbot functions
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const messagesDiv = document.getElementById('chatMessages');
+            messagesDiv.innerHTML += `<div class="message user"><div class="message-bubble">${escapeHtml(message)}</div></div>`;
+            input.value = '';
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            try {
+                const res = await fetch(`${API_URL}/chatbot/message`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    body: JSON.stringify({ message })
+                });
+                const data = await res.json();
+                messagesDiv.innerHTML += `<div class="message bot"><div class="message-bubble">${escapeHtml(data.reply).replace(/\n/g, '<br>')}</div></div>`;
+            } catch (err) {
+                messagesDiv.innerHTML += `<div class="message bot"><div class="message-bubble">Sorry, I'm having trouble connecting. Please try again.</div></div>`;
+            }
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        function toggleChatbot() {
+            document.getElementById('chatbotWindow').classList.toggle('open');
+        }
+
+        function toggleUserDropdown() {
+            document.getElementById('userDropdown').classList.toggle('show');
+        }
+
+        function logout() {
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.user-dropdown')) {
+                document.getElementById('userDropdown').classList.remove('show');
+            }
+        });
+
+        loadVaccines();
+    </script>
+</body>
+</html>

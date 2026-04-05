@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - VacciTrack</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .notifications-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .notification-card {
+            display: flex;
+            gap: 16px;
+            padding: 16px;
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+        }
+        .notification-card:hover {
+            transform: translateX(4px);
+            border-color: var(--primary);
+        }
+        .notification-card.unread {
+            background: var(--primary-light);
+            border-left: 4px solid var(--primary);
+        }
+        .notification-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-soft);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--primary);
+        }
+        .notification-content {
+            flex: 1;
+        }
+        .notification-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .notification-message {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .notification-time {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+        .mark-read-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px;
+            color: var(--text-muted);
+        }
+        .empty-state i {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo-icon"><i class="fas fa-syringe"></i></div><div class="sidebar-logo-text">VacciTrack</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                <a href="add-child.html" class="nav-item"><i class="fas fa-plus-circle"></i><span>Add Child</span></a>
+                <a href="my-children.html" class="nav-item"><i class="fas fa-users"></i><span>My Children</span></a>
+                <a href="schedule.html" class="nav-item"><i class="fas fa-calendar-alt"></i><span>Vaccination Schedule</span></a>
+                <a href="my-vaccines.html" class="nav-item"><i class="fas fa-syringe"></i><span>My Vaccines</span></a>
+                <a href="clinics.html" class="nav-item"><i class="fas fa-hospital"></i><span>Nearby Clinics</span></a>
+                <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+                <div class="nav-divider"></div>
+                <a href="notifications.html" class="nav-item active"><i class="fas fa-bell"></i><span>Notifications</span></a>
+                <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+                <div class="nav-divider"></div>
+                <a href="faq.html" class="nav-item"><i class="fas fa-question-circle"></i><span>FAQ</span></a>
+                <a href="help.html" class="nav-item"><i class="fas fa-life-ring"></i><span>Help Center</span></a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <nav class="top-navbar">
+                <div class="navbar-left"><h1>🔔 Notifications</h1></div>
+                <div class="navbar-right">
+                    <div class="user-dropdown">
+                        <div class="user-profile" onclick="toggleUserDropdown()">
+                            <div class="user-avatar" id="userAvatar">U</div>
+                            <span class="user-name" id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="dashboard.html" class="dropdown-item"><i class="fas fa-chart-line"></i> Dashboard</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" onclick="logout()" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="page-container">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2 class="section-title">All Notifications</h2>
+                        <button class="btn-outline btn-sm" onclick="markAllRead()"><i class="fas fa-check-double"></i> Mark all read</button>
+                    </div>
+                    <div class="notifications-list" id="notificationsList">
+                        <div class="empty-state">
+                            <i class="fas fa-bell-slash"></i>
+                            <h3>No notifications yet</h3>
+                            <p>When you receive notifications, they will appear here</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        document.getElementById('userName').innerText = user.full_name || 'User';
+        document.getElementById('userAvatar').innerText = (user.full_name || 'U').charAt(0);
+
+        async function loadNotifications() {
+            try {
+                const res = await fetch(`${API_URL}/reminders/notifications`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const notifications = await res.json();
+                const container = document.getElementById('notificationsList');
+                
+                if (!notifications.length) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-bell-slash"></i><h3>No notifications yet</h3><p>When you receive notifications, they will appear here</p></div>';
+                    return;
+                }
+                
+                container.innerHTML = notifications.map(n => `
+                    <div class="notification-card ${!n.is_read ? 'unread' : ''}" id="notification-${n.id}">
+                        <div class="notification-icon">
+                            <i class="fas ${n.type === 'appointment' ? 'fa-calendar-check' : (n.type === 'vaccine_completed' ? 'fa-check-circle' : 'fa-bell')}"></i>
+                        </div>
+                        <div class="notification-content">
+                            <div class="notification-title">${escapeHtml(n.title)}</div>
+                            <div class="notification-message">${escapeHtml(n.message)}</div>
+                            <div class="notification-time">${formatTime(n.created_at)}</div>
+                        </div>
+                        ${!n.is_read ? `<button class="mark-read-btn" onclick="markRead('${n.id}')"><i class="fas fa-check"></i> Mark read</button>` : ''}
+                    </div>
+                `).join('');
+            } catch (err) { console.error(err); }
+        }
+
+        function formatTime(timestamp) {
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins} min ago`;
+            if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+            return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+        }
+
+        async function markRead(id) {
+            try {
+                await fetch(`${API_URL}/reminders/notifications/${id}/read`, { 
+                    method: 'PUT', 
+                    headers: { 'Authorization': `Bearer ${token}` } 
+                });
+                loadNotifications();
+            } catch (err) { console.error(err); }
+        }
+
+        async function markAllRead() {
+            try {
+                await fetch(`${API_URL}/reminders/notifications/read-all`, { 
+                    method: 'PUT', 
+                    headers: { 'Authorization': `Bearer ${token}` } 
+                });
+                loadNotifications();
+            } catch (err) { console.error(err); }
+        }
+
+        function toggleUserDropdown() {
+            document.getElementById('userDropdown').classList.toggle('show');
+        }
+
+        function logout() {
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.user-dropdown')) {
+                document.getElementById('userDropdown').classList.remove('show');
+            }
+        });
+
+        loadNotifications();
+    </script>
+</body>
+</html>

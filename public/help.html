@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help Center - VacciTrack</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hero-help {
+            background: linear-gradient(135deg, #e8f8f0, #d5f5e3);
+            padding: 60px 28px;
+            text-align: center;
+            border-radius: var(--radius-2xl);
+            margin-bottom: 40px;
+        }
+        .step-timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+        .step-timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--primary);
+        }
+        .step-item {
+            position: relative;
+            margin-bottom: 40px;
+            padding-left: 30px;
+        }
+        .step-number {
+            position: absolute;
+            left: -40px;
+            top: 0;
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            z-index: 1;
+        }
+        .help-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .help-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+        }
+        .contact-email-card {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            text-align: center;
+            color: white;
+        }
+        .contact-email-card i {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .contact-email-card h3 {
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+        .contact-email-card .email {
+            font-size: 20px;
+            font-weight: 600;
+            background: rgba(255,255,255,0.2);
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 50px;
+            margin-top: 16px;
+        }
+        .contact-email-card .email i {
+            font-size: 18px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo-icon"><i class="fas fa-syringe"></i></div>
+                <div class="sidebar-logo-text">VacciTrack</div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                <a href="add-child.html" class="nav-item"><i class="fas fa-plus-circle"></i><span>Add Child</span></a>
+                <a href="my-children.html" class="nav-item"><i class="fas fa-users"></i><span>My Children</span></a>
+                <a href="schedule.html" class="nav-item"><i class="fas fa-calendar-alt"></i><span>Vaccination Schedule</span></a>
+                <a href="my-vaccines.html" class="nav-item"><i class="fas fa-syringe"></i><span>My Vaccines</span></a>
+                <a href="clinics.html" class="nav-item"><i class="fas fa-hospital"></i><span>Nearby Clinics</span></a>
+                <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+                <div class="nav-divider"></div>
+                <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+                <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+                <div class="nav-divider"></div>
+                <a href="faq.html" class="nav-item"><i class="fas fa-question-circle"></i><span>FAQ</span></a>
+                <a href="help.html" class="nav-item active"><i class="fas fa-life-ring"></i><span>Help Center</span></a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <nav class="top-navbar">
+                <div class="navbar-left"><h1>⚙️ Help Center</h1></div>
+                <div class="navbar-right">
+                    <div class="user-dropdown">
+                        <div class="user-profile" onclick="toggleUserDropdown()">
+                            <div class="user-avatar" id="userAvatar">U</div>
+                            <span class="user-name" id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="dashboard.html" class="dropdown-item"><i class="fas fa-chart-line"></i> Dashboard</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" onclick="logout()" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="page-container">
+                <!-- Hero Section -->
+                <div class="hero-help">
+                    <h1>⚙️ Help Center</h1>
+                    <p>Learn how to use VacciTrack easily - step by step guides</p>
+                </div>
+
+                <!-- Step-by-Step Guide -->
+                <div class="section-card">
+                    <h2 class="section-title">📋 How to Use VacciTrack - Step by Step</h2>
+                    <div class="step-timeline">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <h3>👶 Add Your Child</h3>
+                            <p>Click on "Add Child" in the sidebar. Enter your child's name, date of birth, gender, and blood group. The system will automatically create a vaccination schedule based on their age.</p>
+                            <small style="color: var(--text-muted);">💡 Tip: Have your child's vaccination records handy for accurate history.</small>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <h3>💉 Automatic Vaccine Assignment</h3>
+                            <p>Once you add a child, our smart system automatically assigns all recommended vaccines based on their age (0-18 years complete schedule). You don't need to manually enter vaccine dates!</p>
+                            <small style="color: var(--text-muted);">💡 Tip: The system uses WHO and Indian government vaccination schedules.</small>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <h3>📅 Track Vaccines</h3>
+                            <p>View all upcoming and completed vaccines in "My Vaccines" section. You can mark vaccines as completed when administered, and add notes about clinic name, doctor, and any side effects.</p>
+                            <small style="color: var(--text-muted);">💡 Tip: Regularly update vaccine status to track progress accurately.</small>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <h3>🔔 Get Reminders</h3>
+                            <p>Go to Settings to configure when you want to receive reminders (1, 2, 3, 5, or 7 days before the vaccine due date). Enable email notifications to never miss a vaccine!</p>
+                            <small style="color: var(--text-muted);">💡 Tip: Set reminders 2-3 days before for best preparation.</small>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">5</div>
+                            <h3>📊 View Reports</h3>
+                            <p>Generate detailed vaccination reports for any child. Download as PDF or print for doctor visits. Reports include complete vaccine history, progress percentage, and upcoming vaccines.</p>
+                            <small style="color: var(--text-muted);">💡 Tip: Take the report to your pediatrician visits!</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Help Cards -->
+                <div class="section-card">
+                    <h2 class="section-title">🔍 Quick Help Topics</h2>
+                    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                        <div class="help-card" onclick="scrollToTop()">
+                            <i class="fas fa-key" style="font-size: 32px; color: var(--primary); margin-bottom: 12px; display: block;"></i>
+                            <h3>How to reset password?</h3>
+                            <p>Click "Forgot password" on login page → Enter email → Check inbox → Click reset link → Create new password</p>
+                        </div>
+                        <div class="help-card" onclick="scrollToTop()">
+                            <i class="fas fa-user-edit" style="font-size: 32px; color: var(--primary); margin-bottom: 12px; display: block;"></i>
+                            <h3>How to update profile?</h3>
+                            <p>Go to Settings → Update name, email, or mobile number → Click "Update Profile" to save changes</p>
+                        </div>
+                        <div class="help-card" onclick="scrollToTop()">
+                            <i class="fas fa-upload" style="font-size: 32px; color: var(--primary); margin-bottom: 12px; display: block;"></i>
+                            <h3>How to upload past records?</h3>
+                            <p>When adding a child, you can upload vaccination card images in the "Upload Documents" section. For existing children, edit their profile to add records.</p>
+                        </div>
+                        <div class="help-card" onclick="scrollToTop()">
+                            <i class="fas fa-bell" style="font-size: 32px; color: var(--primary); margin-bottom: 12px; display: block;"></i>
+                            <h3>How to change reminder settings?</h3>
+                            <p>Go to Settings → Notification Preferences → Select reminder days → Save changes. You can also enable/disable email reminders.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contact Section -->
+                <div class="section-card">
+                    <div class="contact-email-card">
+                        <i class="fas fa-envelope"></i>
+                        <h3>📧 Need Help?</h3>
+                        <p>For any queries, issues, or feedback, please email us at:</p>
+                        <div class="email">
+                            <i class="fas fa-inbox"></i> vaccitrack1010@gmail.com
+                        </div>
+                        <p style="margin-top: 24px; font-size: 14px; opacity: 0.9;">We typically respond within 24 hours</p>
+                    </div>
+                </div>
+
+                <!-- Chatbot Integration -->
+                <div class="section-card" style="text-align: center;">
+                    <i class="fas fa-robot" style="font-size: 48px; color: var(--primary); margin-bottom: 16px;"></i>
+                    <h3>🤖 Need Instant Help?</h3>
+                    <p>Chat with VacciBot - our AI assistant available 24/7</p>
+                    <button class="btn-primary" onclick="openChatbot()" style="margin-top: 16px;"><i class="fas fa-comment-dots"></i> Open Chatbot</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        document.getElementById('userName').innerText = user.full_name || 'User';
+        document.getElementById('userAvatar').innerText = (user.full_name || 'U').charAt(0);
+
+        function toggleUserDropdown() {
+            document.getElementById('userDropdown').classList.toggle('show');
+        }
+
+        function logout() {
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openChatbot() {
+            // Try to find chatbot on parent page
+            const chatbotWindow = document.getElementById('chatbotWindow');
+            if (chatbotWindow) {
+                chatbotWindow.classList.toggle('open');
+            } else {
+                showNotification('Click the chat bubble at the bottom right corner of the dashboard!', 'info');
+            }
+        }
+
+        function showNotification(msg, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i><span>${msg}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 5000);
+        }
+
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.user-dropdown')) {
+                document.getElementById('userDropdown').classList.remove('show');
+            }
+        });
+    </script>
+</body>
+</html>

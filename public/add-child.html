@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Child - VacciTrack</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .form-section {
+            margin-bottom: 28px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .form-section h3 {
+            font-size: 18px;
+            margin-bottom: 16px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .photo-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 10px auto;
+            display: block;
+            border: 3px solid var(--primary);
+        }
+        .photo-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 10px auto;
+            border: 3px dashed var(--primary);
+            cursor: pointer;
+        }
+        .photo-placeholder i {
+            font-size: 40px;
+            color: var(--primary);
+        }
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+        .step {
+            text-align: center;
+            flex: 1;
+            position: relative;
+        }
+        .step .step-number {
+            width: 40px;
+            height: 40px;
+            background: var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 10px;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+        .step.active .step-number {
+            background: var(--primary);
+            color: white;
+        }
+        .step.completed .step-number {
+            background: var(--success);
+            color: white;
+        }
+        .step .step-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .step.active .step-label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        .step:not(:last-child):after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            right: -50%;
+            width: 100%;
+            height: 2px;
+            background: var(--border);
+        }
+        .step.completed:not(:last-child):after {
+            background: var(--success);
+        }
+        .form-step {
+            display: none;
+        }
+        .form-step.active-step {
+            display: block;
+        }
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo-icon"><i class="fas fa-syringe"></i></div><div class="sidebar-logo-text">VacciTrack</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                <a href="add-child.html" class="nav-item active"><i class="fas fa-plus-circle"></i><span>Add Child</span></a>
+                <a href="my-children.html" class="nav-item"><i class="fas fa-users"></i><span>My Children</span></a>
+                <a href="schedule.html" class="nav-item"><i class="fas fa-calendar-alt"></i><span>Vaccination Schedule</span></a>
+                <a href="my-vaccines.html" class="nav-item"><i class="fas fa-syringe"></i><span>My Vaccines</span></a>
+                <a href="clinics.html" class="nav-item"><i class="fas fa-hospital"></i><span>Nearby Clinics</span></a>
+                <a href="reports.html" class="nav-item"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+                <div class="nav-divider"></div>
+                <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+                <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+                <div class="nav-divider"></div>
+                <a href="faq.html" class="nav-item"><i class="fas fa-question-circle"></i><span>FAQ</span></a>
+                <a href="help.html" class="nav-item"><i class="fas fa-life-ring"></i><span>Help Center</span></a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <nav class="top-navbar">
+                <div class="navbar-left"><h1>Add New Child</h1></div>
+                <div class="navbar-right">
+                    <div class="user-dropdown">
+                        <div class="user-profile" onclick="toggleUserDropdown()">
+                            <div class="user-avatar" id="userAvatar">U</div>
+                            <span class="user-name" id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="dashboard.html" class="dropdown-item"><i class="fas fa-chart-line"></i> Dashboard</a>
+                            <a href="settings.html" class="dropdown-item"><i class="fas fa-user"></i> My Profile</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" onclick="logout()" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="page-container" style="max-width: 800px; margin: 0 auto;">
+                <div class="section-card">
+                    <!-- Step Indicator -->
+                    <div class="step-indicator">
+                        <div class="step active" id="step1">
+                            <div class="step-number">1</div>
+                            <div class="step-label">Basic Info</div>
+                        </div>
+                        <div class="step" id="step2">
+                            <div class="step-number">2</div>
+                            <div class="step-label">Health & Photo</div>
+                        </div>
+                        <div class="step" id="step3">
+                            <div class="step-number">3</div>
+                            <div class="step-label">Vaccination History</div>
+                        </div>
+                        <div class="step" id="step4">
+                            <div class="step-number">4</div>
+                            <div class="step-label">Upload Documents</div>
+                        </div>
+                    </div>
+
+                    <form id="addChildForm" enctype="multipart/form-data">
+                        <!-- Step 1: Basic Information -->
+                        <div class="form-step active-step" id="step1Form">
+                            <div class="form-section">
+                                <h3><i class="fas fa-info-circle"></i> Basic Information</h3>
+                                <div class="form-group">
+                                    <label>Full Name *</label>
+                                    <input type="text" id="full_name" placeholder="Enter child's full name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Date of Birth *</label>
+                                    <input type="date" id="date_of_birth" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Gender *</label>
+                                    <select id="gender" required>
+                                        <option value="">Select Gender</option>
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Blood Group</label>
+                                    <select id="blood_group">
+                                        <option value="">Select Blood Group</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Health Info & Photo -->
+                        <div class="form-step" id="step2Form">
+                            <div class="form-section">
+                                <h3><i class="fas fa-heartbeat"></i> Health Information</h3>
+                                <div class="form-group">
+                                    <label>Weight (kg)</label>
+                                    <input type="number" id="weight" step="0.1" placeholder="e.g., 12.5">
+                                </div>
+                                <div class="form-group">
+                                    <label>Any Allergies / Notes</label>
+                                    <textarea id="notes" rows="3" placeholder="Any allergies, medical conditions, or special notes..."></textarea>
+                                </div>
+                            </div>
+                            <div class="form-section">
+                                <h3><i class="fas fa-camera"></i> Child's Photo</h3>
+                                <div id="photoPreview" class="photo-placeholder" onclick="document.getElementById('childPhoto').click()">
+                                    <i class="fas fa-plus-circle"></i>
+                                </div>
+                                <input type="file" id="childPhoto" accept="image/jpeg,image/png,image/jpg" style="display: none;" onchange="previewPhoto(this)">
+                                <p style="font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 10px;">Click to upload child's photo (Optional)</p>
+                            </div>
+                        </div>
+
+                        <!-- Step 3: Vaccination History -->
+                        <div class="form-step" id="step3Form">
+                            <div class="form-section">
+                                <h3><i class="fas fa-syringe"></i> Vaccination History</h3>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">Select vaccines that have already been administered:</p>
+                                <div class="checkbox-group" id="vaccineChecklist"></div>
+                            </div>
+                        </div>
+
+                        <!-- Step 4: Upload Documents -->
+                        <div class="form-step" id="step4Form">
+                            <div class="form-section">
+                                <h3><i class="fas fa-upload"></i> Upload Report Card (Optional)</h3>
+                                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">Upload previous vaccination record - we'll automatically detect given vaccines!</p>
+                                <div class="upload-area" onclick="document.getElementById('reportCard').click()">
+                                    <i class="fas fa-cloud-upload-alt" style="font-size: 40px; color: var(--primary);"></i>
+                                    <p>Click to upload vaccination report card</p>
+                                    <small style="color: var(--text-muted);">PDF, JPG, or PNG (Max 5MB)</small>
+                                    <input type="file" id="reportCard" style="display: none;" accept=".pdf,.jpg,.jpeg,.png">
+                                </div>
+                                <div id="reportCardPreview" style="margin-top: 15px; display: none;">
+                                    <p><i class="fas fa-file-alt"></i> <span id="fileName"></span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="navigation-buttons">
+                            <button type="button" class="btn-secondary" id="prevBtn" onclick="changeStep(-1)" style="display: none;">← Previous</button>
+                            <button type="button" class="btn-primary" id="nextBtn" onclick="changeStep(1)">Next →</button>
+                            <button type="submit" class="btn-primary" id="submitBtn" style="display: none;"><i class="fas fa-save"></i> Register Child</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        document.getElementById('userName').innerText = user.full_name || 'User';
+        document.getElementById('userAvatar').innerText = (user.full_name || 'U').charAt(0);
+
+        let currentStep = 1;
+        const totalSteps = 4;
+        let selectedVaccines = [];
+
+        function updateStepDisplay() {
+            for (let i = 1; i <= totalSteps; i++) {
+                const stepForm = document.getElementById(`step${i}Form`);
+                const stepIndicator = document.getElementById(`step${i}`);
+                if (stepForm) {
+                    if (i === currentStep) {
+                        stepForm.classList.add('active-step');
+                        stepIndicator.classList.add('active');
+                    } else {
+                        stepForm.classList.remove('active-step');
+                        stepIndicator.classList.remove('active');
+                    }
+                }
+                if (i < currentStep) {
+                    stepIndicator.classList.add('completed');
+                } else {
+                    stepIndicator.classList.remove('completed');
+                }
+            }
+            
+            document.getElementById('prevBtn').style.display = currentStep === 1 ? 'none' : 'inline-block';
+            document.getElementById('nextBtn').style.display = currentStep === totalSteps ? 'none' : 'inline-block';
+            document.getElementById('submitBtn').style.display = currentStep === totalSteps ? 'inline-block' : 'none';
+        }
+
+        function changeStep(direction) {
+            if (validateStep(currentStep)) {
+                currentStep += direction;
+                updateStepDisplay();
+            }
+        }
+
+        function validateStep(step) {
+            if (step === 1) {
+                const fullName = document.getElementById('full_name').value;
+                const dob = document.getElementById('date_of_birth').value;
+                const gender = document.getElementById('gender').value;
+                if (!fullName) { showNotification('Please enter child\'s name', 'error'); return false; }
+                if (!dob) { showNotification('Please enter date of birth', 'error'); return false; }
+                if (!gender) { showNotification('Please select gender', 'error'); return false; }
+            }
+            return true;
+        }
+
+        function previewPhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('photoPreview');
+                    preview.innerHTML = `<img src="${e.target.result}" class="photo-preview" style="width:120px;height:120px;border-radius:50%;object-fit:cover;">`;
+                    preview.classList.remove('photo-placeholder');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        document.getElementById('reportCard').addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                document.getElementById('fileName').innerText = e.target.files[0].name;
+                document.getElementById('reportCardPreview').style.display = 'block';
+            }
+        });
+
+        // Load vaccines for checklist
+        async function loadVaccines() {
+            try {
+                const res = await fetch(`${API_URL}/vaccines`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const vaccines = await res.json();
+                const container = document.getElementById('vaccineChecklist');
+                container.innerHTML = vaccines.map(v => `
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="${v.id}" class="vaccine-checkbox" onchange="updateSelectedVaccines()">
+                        <span><strong>${v.vaccine_name}</strong> (Age: ${v.age_display || v.age_group})</span>
+                    </label>
+                `).join('');
+            } catch (err) { console.error(err); }
+        }
+
+        function updateSelectedVaccines() {
+    selectedVaccines = [];
+    document.querySelectorAll('.vaccine-checkbox:checked').forEach(cb => {
+        selectedVaccines.push(parseInt(cb.value)); // Make sure it's a number
+    });
+    console.log('Selected vaccine IDs:', selectedVaccines);
+}
+
+        document.getElementById('addChildForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('full_name', document.getElementById('full_name').value);
+            formData.append('date_of_birth', document.getElementById('date_of_birth').value);
+            formData.append('gender', document.getElementById('gender').value);
+            formData.append('blood_group', document.getElementById('blood_group').value);
+            formData.append('weight', document.getElementById('weight').value);
+            formData.append('notes', document.getElementById('notes').value);
+            formData.append('completedVaccines', JSON.stringify(selectedVaccines));
+            
+            const photoFile = document.getElementById('childPhoto').files[0];
+            if (photoFile) formData.append('photo', photoFile);
+            
+            const reportFile = document.getElementById('reportCard').files[0];
+            if (reportFile) formData.append('reportCard', reportFile);
+
+            const btn = document.getElementById('submitBtn');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registering...';
+
+            try {
+                const res = await fetch(`${API_URL}/children`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    showNotification('Child registered successfully! 🎉', 'success');
+                    setTimeout(() => window.location.href = 'dashboard.html', 1500);
+                } else {
+                    showNotification(data.error || 'Failed to register child', 'error');
+                }
+            } catch (err) {
+                showNotification('Network error', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        });
+
+        function toggleUserDropdown() {
+            document.getElementById('userDropdown').classList.toggle('show');
+        }
+
+        function logout() {
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = 'login.html';
+        }
+
+        function showNotification(msg, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span>${msg}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.user-dropdown')) {
+                document.getElementById('userDropdown').classList.remove('show');
+            }
+        });
+
+        loadVaccines();
+        updateStepDisplay();
+    </script>
+</body>
+</html>

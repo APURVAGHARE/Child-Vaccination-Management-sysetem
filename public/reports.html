@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports - VacciTrack</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .report-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-top: 20px;
+        }
+        .report-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .child-photo-in-report {
+            position: absolute;
+            right: 20px;
+            top: 0;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--primary);
+        }
+        .report-section {
+            margin-bottom: 24px;
+        }
+        .report-section h3 {
+            color: var(--primary-dark);
+            margin-bottom: 12px;
+            border-left: 4px solid var(--primary);
+            padding-left: 12px;
+        }
+        .vaccine-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+        .stat-box {
+            background: var(--bg-soft);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .report-table th {
+            background: var(--primary-light);
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+        .report-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .report-table tr:hover {
+            background: var(--bg-soft);
+        }
+        .status-completed {
+            color: #166534;
+            background: #dcfce7;
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .status-pending {
+            color: #92400e;
+            background: #fef3c7;
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .status-overdue {
+            color: #991b1b;
+            background: #fee2e2;
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        @media print {
+            .sidebar, .top-navbar, .btn-group, .btn-primary, #generateBtn, .section-header, .form-group, .filter-section, .no-print {
+                display: none !important;
+            }
+            .main-content {
+                margin-left: 0 !important;
+            }
+            .report-card {
+                box-shadow: none;
+                padding: 0;
+            }
+            .child-photo-in-report {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header"><div class="sidebar-logo-icon"><i class="fas fa-syringe"></i></div><div class="sidebar-logo-text">VacciTrack</div></div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Dashboard</span></a>
+                <a href="add-child.html" class="nav-item"><i class="fas fa-plus-circle"></i><span>Add Child</span></a>
+                <a href="my-children.html" class="nav-item"><i class="fas fa-users"></i><span>My Children</span></a>
+                <a href="schedule.html" class="nav-item"><i class="fas fa-calendar-alt"></i><span>Vaccination Schedule</span></a>
+                <a href="my-vaccines.html" class="nav-item"><i class="fas fa-syringe"></i><span>My Vaccines</span></a>
+                <a href="clinics.html" class="nav-item"><i class="fas fa-hospital"></i><span>Nearby Clinics</span></a>
+                <a href="reports.html" class="nav-item active"><i class="fas fa-chart-bar"></i><span>Reports</span></a>
+                <div class="nav-divider"></div>
+                <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i><span>Notifications</span></a>
+                <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span>Settings</span></a>
+                <div class="nav-divider"></div>
+                <a href="faq.html" class="nav-item"><i class="fas fa-question-circle"></i><span>FAQ</span></a>
+                <a href="help.html" class="nav-item"><i class="fas fa-life-ring"></i><span>Help Center</span></a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <nav class="top-navbar">
+                <div class="navbar-left"><h1>📊 Vaccination Reports</h1></div>
+                <div class="navbar-right">
+                    <div class="user-dropdown">
+                        <div class="user-profile" onclick="toggleUserDropdown()">
+                            <div class="user-avatar" id="userAvatar">U</div>
+                            <span class="user-name" id="userName">User</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="dropdown-menu" id="userDropdown">
+                            <a href="dashboard.html" class="dropdown-item"><i class="fas fa-chart-line"></i> Dashboard</a>
+                            <div class="dropdown-divider"></div>
+                            <a href="#" onclick="logout()" class="dropdown-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="page-container">
+                <div class="section-card">
+                    <div class="section-header">
+                        <h2 class="section-title">📋 Generate Vaccination Report</h2>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label><i class="fas fa-child"></i> Select Child</label>
+                        <select id="childSelect" style="width: 100%; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+                            <option value="">-- Select a child --</option>
+                        </select>
+                    </div>
+                    
+                    <button class="btn-primary" onclick="generateReport()" id="generateBtn" style="width: 100%; margin-top: 16px;">
+                        <i class="fas fa-chart-line"></i> Generate Report
+                    </button>
+                </div>
+
+                <div id="reportContainer" style="display: none;"></div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:5000/api';
+        const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+        if (!token) window.location.href = 'login.html';
+
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        document.getElementById('userName').innerText = user.full_name || 'User';
+        document.getElementById('userAvatar').innerText = (user.full_name || 'U').charAt(0);
+
+        let childrenList = [];
+
+        async function loadChildren() {
+            try {
+                const res = await fetch(`${API_URL}/children`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                childrenList = await res.json();
+                const select = document.getElementById('childSelect');
+                select.innerHTML = '<option value="">-- Select a child --</option>' + 
+                    childrenList.map(child => `<option value="${child.id}" ${child.photo_url ? `data-photo="${child.photo_url}"` : ''}>${escapeHtml(child.full_name)} (DOB: ${new Date(child.date_of_birth).toLocaleDateString()})</option>`).join('');
+                
+                const urlParams = new URLSearchParams(window.location.search);
+                const childId = urlParams.get('child');
+                if (childId) {
+                    select.value = childId;
+                    generateReport();
+                }
+            } catch (err) {
+                console.error(err);
+                showNotification('Failed to load children', 'error');
+            }
+        }
+
+        async function generateReport() {
+            const childId = document.getElementById('childSelect').value;
+            if (!childId) {
+                showNotification('Please select a child first', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating Report...';
+
+            try {
+                const res = await fetch(`${API_URL}/reports/child/${childId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                
+                displayReport(data);
+                showNotification('Report generated successfully!', 'success');
+            } catch (err) {
+                console.error(err);
+                showNotification('Failed to generate report', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-chart-line"></i> Generate Report';
+            }
+        }
+function displayReport(data) {
+    const container = document.getElementById('reportContainer');
+    
+    const completedCount = data.statistics.completed;
+    const totalCount = data.statistics.total;
+    const progress = data.statistics.progress_percent;
+    
+    const completedVaccines = data.vaccines.filter(v => v.status === 'completed');
+    const pendingVaccines = data.vaccines.filter(v => v.status === 'pending');
+    const overdueVaccines = data.vaccines.filter(v => v.status === 'overdue');
+    
+    // Group vaccines by age for better display
+    const ageGroups = {
+        'Birth (0 months)': [],
+        '6-14 Weeks': [],
+        '6-9 Months': [],
+        '1-2 Years': [],
+        '4-6 Years': [],
+        '9-14 Years': [],
+        '15-18 Years': []
+    };
+    
+    data.vaccines.forEach(v => {
+        const months = v.recommended_age_months || 0;
+        const years = v.recommended_age_years || 0;
+        if (years === 0 && months === 0) ageGroups['Birth (0 months)'].push(v);
+        else if (years === 0 && months <= 4) ageGroups['6-14 Weeks'].push(v);
+        else if (years === 0 && months >= 6 && months <= 10) ageGroups['6-9 Months'].push(v);
+        else if (years === 1) ageGroups['1-2 Years'].push(v);
+        else if (years >= 4 && years <= 6) ageGroups['4-6 Years'].push(v);
+        else if (years >= 9 && years <= 14) ageGroups['9-14 Years'].push(v);
+        else if (years >= 15) ageGroups['15-18 Years'].push(v);
+    });
+    
+    let tableHtml = `
+        <div class="report-card" id="printableReport">
+            <div class="report-header">
+                ${data.child.photo_url ? 
+                    `<img src="${data.child.photo_url}" class="child-photo-in-report" alt="${data.child.full_name}">` : ''
+                }
+                <div style="display: flex; justify-content: center; gap: 10px; margin-bottom: 10px;">
+                    <i class="fas fa-syringe" style="font-size: 40px; color: var(--primary);"></i>
+                </div>
+                <h2 style="color: var(--primary); font-size: 28px;">VACCI TRACK</h2>
+                <h3 style="color: var(--text-dark);">Vaccination Report Card</h3>
+                <p style="color: var(--text-muted); font-size: 12px;">Generated on: ${new Date(data.generated_at).toLocaleString()}</p>
+            </div>
+            
+            <div class="report-section">
+                <h3><i class="fas fa-child"></i> Child Information</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                    <p><strong>Name:</strong> ${escapeHtml(data.child.full_name)}</p>
+                    <p><strong>DOB:</strong> ${new Date(data.child.date_of_birth).toLocaleDateString()}</p>
+                    <p><strong>Gender:</strong> ${data.child.gender || 'Not specified'}</p>
+                    <p><strong>Blood Group:</strong> ${data.child.blood_group || 'Not specified'}</p>
+                    <p><strong>Age:</strong> ${data.child.age_years} years ${data.child.age_months} months</p>
+                    ${data.child.weight ? `<p><strong>Weight:</strong> ${data.child.weight} kg</p>` : ''}
+                </div>
+            </div>
+            
+            <div class="report-section">
+                <h3><i class="fas fa-chart-pie"></i> Vaccination Progress</h3>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px;">
+                    <div class="stat-box">
+                        <div class="stat-value">${totalCount}</div>
+                        <div class="stat-label">Total Vaccines</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" style="color: var(--success);">${completedCount}</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" style="color: var(--warning);">${pendingVaccines.length}</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" style="color: var(--danger);">${overdueVaccines.length}</div>
+                        <div class="stat-label">Overdue</div>
+                    </div>
+                </div>
+                <div class="progress-bar" style="margin: 16px 0; height: 12px;"><div class="progress-fill" style="width: ${progress}%; background: var(--primary);"></div></div>
+                <p style="text-align: center;"><strong>Overall Progress: ${progress}%</strong></p>
+            </div>
+            
+            <div class="report-section">
+                <h3><i class="fas fa-table"></i> Complete Vaccination Schedule</h3>
+                <div style="overflow-x: auto;">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Age Group</th>
+                                <th>Vaccine Name</th>
+                                <th>Dose</th>
+                                <th>Due Date / Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+    `;
+    
+    for (const [ageGroup, groupVaccines] of Object.entries(ageGroups)) {
+        if (groupVaccines.length === 0) continue;
+        
+        groupVaccines.forEach((v, index) => {
+            // For completed vaccines, show "✓ Completed" instead of a date
+            let dueDateDisplay = '';
+            let statusDisplay = '';
+            
+            if (v.status === 'completed') {
+                dueDateDisplay = '<span style="color: var(--success); font-weight: 600;"><i class="fas fa-check-circle"></i> Completed</span>';
+            } else if (v.status === 'overdue') {
+                dueDateDisplay = `<span style="color: var(--danger);"><i class="fas fa-exclamation-circle"></i> Due: ${v.scheduled_date ? new Date(v.scheduled_date).toLocaleDateString() : 'Not scheduled'}</span>`;
+            } else {
+                dueDateDisplay = `<span style="color: var(--warning);"><i class="fas fa-clock"></i> Due: ${v.scheduled_date ? new Date(v.scheduled_date).toLocaleDateString() : 'Not scheduled'}</span>`;
+            }
+            
+            tableHtml += `
+                <tr>
+                    ${index === 0 ? `<td rowspan="${groupVaccines.length}" style="background: var(--bg-soft); font-weight: 600;">${ageGroup}</td>` : ''}
+                    <td><strong>${escapeHtml(v.vaccine_name)}</strong><br><small style="color: var(--text-muted);">${v.type || 'Injectable'}</small></td>
+                    <td>Dose ${v.dose_number || 1}</td>
+                    <td>${dueDateDisplay}</td>
+                </tr>
+            `;
+        });
+    }
+    
+    tableHtml += `
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="btn-group no-print">
+                <button class="btn-primary" onclick="downloadPDF('${data.child.id}')">
+                    <i class="fas fa-file-pdf"></i> Download PDF
+                </button>
+                <button class="btn-secondary" onclick="window.print()">
+                    <i class="fas fa-print"></i> Print Report
+                </button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--border);">
+                <p style="font-size: 10px; color: var(--text-muted);">© VacciTrack - Keeping children healthy, one vaccine at a time 💚</p>
+            </div>
+        </div>
+    `;
+    
+    container.innerHTML = tableHtml;
+    container.style.display = 'block';
+    container.scrollIntoView({ behavior: 'smooth' });
+}
+        
+        function downloadPDF(childId) {
+            window.open(`${API_URL}/reports/child/${childId}/pdf?token=${token}`, '_blank');
+        }
+        
+        function toggleUserDropdown() {
+            document.getElementById('userDropdown').classList.toggle('show');
+        }
+        
+        function logout() {
+            localStorage.clear();
+            sessionStorage.clear();
+            window.location.href = 'login.html';
+        }
+        
+        function showNotification(msg, type) {
+            const toast = document.createElement('div');
+            toast.className = `toast-notification toast-${type}`;
+            toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span>${msg}</span>`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        document.addEventListener('click', (event) => {
+            if (!event.target.closest('.user-dropdown')) {
+                document.getElementById('userDropdown').classList.remove('show');
+            }
+        });
+        
+        loadChildren();
+    </script>
+</body>
+</html>

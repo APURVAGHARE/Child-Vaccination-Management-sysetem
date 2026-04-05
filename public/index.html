@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VacciTrack - Smart Child Vaccination Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hero {
+            text-align: center;
+            padding: 80px 20px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .hero h1 {
+            font-size: 56px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+        .hero p {
+            font-size: 18px;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 60px;
+            padding: 20px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .feature-card {
+            text-align: center;
+            padding: 32px 24px;
+            background: var(--bg-white);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            transition: all 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary);
+        }
+        .feature-card i {
+            font-size: 48px;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        .feature-card h3 {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+        .feature-card p {
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+        .stats-banner {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+            margin-top: 60px;
+        }
+        .stats-banner h2 {
+            font-size: 32px;
+            margin-bottom: 40px;
+        }
+        .stat-items {
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            flex-wrap: wrap;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 48px;
+            font-weight: 800;
+        }
+        .stat-label {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 36px; }
+            .stat-items { gap: 30px; }
+            .stat-number { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+    <div style="min-height: 100vh; background: linear-gradient(135deg, #f0fdf4 0%, #e8f8f0 100%);">
+        <div class="hero">
+            <div class="logo" style="justify-content: center; margin-bottom: 30px;">
+                <div class="logo-icon-wrapper">
+                    <i class="fas fa-syringe logo-icon-main"></i>
+                </div>
+                <span>VacciTrack</span>
+            </div>
+            <h1>Protect Your Child's Future 💚</h1>
+            <p>Smart vaccination tracking system that never misses a dose. Get reminders, track progress, and keep your child healthy from birth to 18 years.</p>
+            <div class="btn-group">
+                <a href="login.html" class="btn-primary" style="text-decoration: none; padding: 14px 32px; font-size: 16px;">Login <i class="fas fa-arrow-right"></i></a>
+                <a href="signup.html" class="btn-primary" style="text-decoration: none; padding: 14px 32px; background: var(--accent); font-size: 16px;">Sign Up <i class="fas fa-user-plus"></i></a>
+            </div>
+        </div>
+
+        <div class="features">
+            <div class="feature-card">
+                <i class="fas fa-calendar-check"></i>
+                <h3>Smart Scheduling</h3>
+                <p>Automatic vaccine schedule based on child's age (0-18 years complete schedule)</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-bell"></i>
+                <h3>Email Reminders</h3>
+                <p>Get notified before each vaccine - you choose how many days in advance</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-chart-line"></i>
+                <h3>Track Progress</h3>
+                <p>Visual progress bars and complete vaccination history with downloadable reports</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-hospital"></i>
+                <h3>Nearby Clinics</h3>
+                <p>Find pediatricians and book appointments easily with real-time location search</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-robot"></i>
+                <h3>AI Chatbot Assistant</h3>
+                <p>Get instant answers about vaccines, side effects, and schedules 24/7</p>
+            </div>
+            <div class="feature-card">
+                <i class="fas fa-file-pdf"></i>
+                <h3>Digital Reports</h3>
+                <p>Download vaccination reports as PDF with child photos and complete history</p>
+            </div>
+        </div>
+
+        <div class="stats-banner">
+            <h2>Why Parents Trust VacciTrack</h2>
+            <div class="stat-items">
+                <div class="stat-item">
+                    <div class="stat-number">14+</div>
+                    <div class="stat-label">Diseases Prevented</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">50K+</div>
+                    <div class="stat-label">Happy Parents</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">99%</div>
+                    <div class="stat-label">On-time Vaccinations</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
